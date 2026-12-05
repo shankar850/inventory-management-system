@@ -119,11 +119,66 @@ namespace InventoryManagementSystem.Controllers
             if (product == null)
                 return NotFound();
 
+            var hasHistory = await _db.StockMovements.AnyAsync(m => m.ProductId == id);
+            if (hasHistory)
+                return Conflict(new { message = "Cannot delete a product that has stock history." });
+
+
             _db.Products.Remove(product);
             await _db.SaveChangesAsync();
 
+           
             return NoContent();
 
+        }
+
+
+
+        [HttpPost("{id:int}/stock")]
+        public async Task<IActionResult> AdjustStock(int id, StockAdjustmentDto dto)
+        {
+            if (dto.QuantityChange == 0)
+                return BadRequest(new { message = "Quantity change cannot be zero." });
+
+            var product = await _db.Products.FindAsync(id);
+            if (product == null)
+                return NotFound();
+
+            var newStock = product.QuantityInStock + dto.QuantityChange;
+            if (newStock < 0)
+                return BadRequest(new { message = "Stock cannot go below zero." });
+
+            product.QuantityInStock = newStock;
+
+            _db.StockMovements.Add(new StockMovement
+            {
+                ProductId = product.Id,
+                QuantityChange = dto.QuantityChange,
+                StockAfter = newStock,
+                Reason = dto.Reason.Trim(),
+                PerformedBy = User.Identity?.Name ?? "unknown"
+            });
+
+            await _db.SaveChangesAsync();
+
+            return Ok(new { product.Id, product.QuantityInStock });
+        }
+
+        [HttpGet("{id:int}/movements")]
+        public async Task<IActionResult> GetMovements(int id)
+        {
+            var exists = await _db.Products.AnyAsync(p => p.Id == id);
+            if (!exists)
+                return NotFound();
+
+            var items = await _db.StockMovements.AsNoTracking()
+                .Where(m => m.ProductId == id)
+                .OrderByDescending(m => m.CreatedAt)
+                .ThenByDescending(m => m.Id)
+                .Select(m => new { m.Id, m.QuantityChange, m.StockAfter, m.Reason, m.PerformedBy, m.CreatedAt })
+                .ToListAsync();
+
+            return Ok(items);
         }
 
         //[HttpPost]
