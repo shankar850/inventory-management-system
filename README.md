@@ -35,7 +35,7 @@ A full-stack inventory management application built with **Angular**, **ASP.NET 
 - [x] Dashboard: summary cards, low-stock alerts and a products-per-category chart
 - [x] Responsive layout (tables become cards on small screens)
 - [x] Unit tests for password hashing, run in CI
-- [ ] Stock adjustments with a movement history
+- [x] Stock adjustments with a movement history
 - [ ] Suppliers, purchase orders and sales orders
 - [ ] Controller tests
 
