@@ -1,0 +1,77 @@
+<h2>Adjust stock</h2>
+<p><a routerLink="/products">← Back to product list</a></p>
+
+@if (product(); as p) {
+  <div class="summary">
+    <div>
+      <strong>{{ p.name }}</strong>
+      <span class="muted">SKU {{ p.sku }}</span>
+    </div>
+    <div>
+      In stock: <strong>{{ p.quantityInStock }}</strong>
+      <span class="muted">Reorder level: {{ p.reorderLevel }}</span>
+      @if (p.quantityInStock <= p.reorderLevel) {
+        <span class="badge low">Low stock</span>
+      }
+    </div>
+  </div>
+}
+
+@if (errorMessage()) {
+  <p class="error">{{ errorMessage() }}</p>
+}
+@if (successMessage()) {
+  <p class="success">{{ successMessage() }}</p>
+}
+
+<form [formGroup]="form" (ngSubmit)="save()">
+  <div>
+    <label for="quantityChange">Quantity change (use a minus sign to remove stock)</label><br>
+    <input id="quantityChange" type="number" formControlName="quantityChange">
+  </div>
+
+  <div style="margin-top: 12px">
+    <label for="reason">Reason</label><br>
+    <input id="reason" type="text" formControlName="reason" placeholder="Purchase received, damaged, sold...">
+    @if (form.controls.reason.touched && form.controls.reason.invalid) {
+      <br><small class="error">A reason is required (maximum 200 characters).</small>
+    }
+  </div>
+
+  <div style="margin-top: 12px">
+    <button type="submit">Save adjustment</button>
+  </div>
+</form>
+
+<h3>Movement history</h3>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Change</th>
+        <th>Stock after</th>
+        <th>Reason</th>
+        <th>By</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (m of movements(); track m.id) {
+        <tr>
+          <td data-label="Date">{{ toUtc(m.createdAt) | date:'dd MMM yyyy, HH:mm' }}</td>
+          <td data-label="Change">
+            <span [class]="m.quantityChange > 0 ? 'plus' : 'minus'">
+              {{ m.quantityChange > 0 ? '+' : '' }}{{ m.quantityChange }}
+            </span>
+          </td>
+          <td data-label="Stock after">{{ m.stockAfter }}</td>
+          <td data-label="Reason">{{ m.reason }}</td>
+          <td data-label="By">{{ m.performedBy }}</td>
+        </tr>
+      } @empty {
+        <tr><td colspan="5">No stock movements yet.</td></tr>
+      }
+    </tbody>
+  </table>
+</div>

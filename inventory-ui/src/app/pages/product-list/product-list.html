@@ -27,6 +27,7 @@
           <td data-label="Stock">{{ p.quantityInStock }}</td>
           <td data-label="Actions" class="actions">
             <a [routerLink]="['/products', p.id, 'edit']">Edit</a>
+            <a [routerLink]="['/products', p.id, 'stock']">Stock</a>
             @if (auth.isAdmin()) {
               <button type="button" class="danger" (click)="remove(p)">Delete</button>
             }

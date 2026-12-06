@@ -5,6 +5,7 @@ import { Product } from '../models/product';
 import { ProductCreate } from '../models/product-create';
 import { ProductDetail } from '../models/product-detail';
 import { ProductUpdate } from '../models/product-update';
+import { StockAdjustment, StockMovement } from '../models/stock';
 
 @Injectable({ providedIn: 'root' })
 export class ProductApi {
@@ -30,4 +31,14 @@ export class ProductApi {
   delete(id: number): Observable<void> {
     return this.http.delete<void>(this.apiUrl + '/' + id);
   }
+  adjustStock(id: number, adjustment: StockAdjustment): Observable<{ id: number; quantityInStock: number }> {
+    return this.http.post<{ id: number; quantityInStock: number }>(this.apiUrl + '/' + id + '/stock', adjustment);
+  }
+
+  getMovements(id: number): Observable<StockMovement[]> {
+    return this.http.get<StockMovement[]>(this.apiUrl + '/' + id + '/movements');
+  }
+
+  
+  
 }
