@@ -36,8 +36,9 @@ A full-stack inventory management application built with **Angular**, **ASP.NET 
 - [x] Responsive layout (tables become cards on small screens)
 - [x] Unit tests for password hashing, run in CI
 - [x] Stock adjustments with a movement history
+- [x] Controller tests
 - [ ] Suppliers, purchase orders and sales orders
-- [ ] Controller tests
+
 
 ## API overview
 
