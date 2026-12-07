@@ -4,6 +4,7 @@ using InventoryManagementSystem.Model;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Xunit;
 using static InventoryManagementSystem.DTO.ProdcutCreateDto;
 
 namespace InventoryManagementSystem.Controllers
@@ -59,6 +60,7 @@ namespace InventoryManagementSystem.Controllers
 
             return Ok(product);
         }
+
 
 
         [HttpPost]
